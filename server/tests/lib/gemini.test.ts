@@ -63,4 +63,20 @@ describe('produceText', () => {
       code: 'GEMINI_UNAVAILABLE',
     });
   });
+
+  it('returns 502 GEMINI_UNAVAILABLE immediately when GEMINI_API_KEY is empty', async () => {
+    const { config } = await import('../../src/config/env.js');
+    const previousKey = config.GEMINI_API_KEY;
+    config.GEMINI_API_KEY = '';
+    try {
+      const { produceText } = await import('../../src/lib/gemini.js');
+      await expect(produceText('Test prompt')).rejects.toMatchObject({
+        statusCode: 502,
+        code: 'GEMINI_UNAVAILABLE',
+      });
+      expect(mockGenerateContent).not.toHaveBeenCalled();
+    } finally {
+      config.GEMINI_API_KEY = previousKey;
+    }
+  });
 });

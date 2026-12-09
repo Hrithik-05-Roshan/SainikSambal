@@ -26,9 +26,9 @@ describe('parseConfig', () => {
     expect(cfg.allowedOrigins).toEqual(['https://sainiksambal.in', 'https://www.sainiksambal.in']);
   });
 
-  it('throws when GEMINI_API_KEY is missing or blank', () => {
-    expect(() => parseConfig({})).toThrow();
-    expect(() => parseConfig({ GEMINI_API_KEY: '   ' })).toThrow();
+  it('defaults GEMINI_API_KEY to empty string when missing or blank so welfare routes stay available', () => {
+    expect(parseConfig({}).GEMINI_API_KEY).toBe('');
+    expect(parseConfig({ GEMINI_API_KEY: '   ' }).GEMINI_API_KEY).toBe('');
   });
 
   it('throws on invalid PORT or LOG_LEVEL', () => {

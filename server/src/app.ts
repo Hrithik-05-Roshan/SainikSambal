@@ -14,7 +14,10 @@ import { welfareRouter } from './features/welfare/routes.js';
 import { globalErrorHandler, missingRouteHandler } from './middleware/error-handler.js';
 import { generalThrottle } from './middleware/rate-limit.js';
 
-const CURRENT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const CURRENT_DIR =
+  typeof import.meta.url === 'string' && import.meta.url.length > 0
+    ? path.dirname(fileURLToPath(import.meta.url))
+    : process.cwd();
 const CLIENT_DIST_DIR = path.resolve(CURRENT_DIR, '../../client/dist');
 
 const PERMISSIONS_POLICY_VALUE =
@@ -58,7 +61,7 @@ function buildHelmetOptions(): Parameters<typeof helmet>[0] {
 }
 
 function attachFrontendFallback(app: Express): void {
-  if (!fs.existsSync(CLIENT_DIST_DIR)) {
+  if (process.env.VERCEL === '1' || !fs.existsSync(CLIENT_DIST_DIR)) {
     return;
   }
   app.use(

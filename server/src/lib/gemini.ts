@@ -37,6 +37,13 @@ async function callModelOnce(prompt: string): Promise<string> {
  * @returns Trimmed non-empty plain-text response.
  */
 export async function produceText(prompt: string): Promise<string> {
+  if (config.GEMINI_API_KEY.trim().length === 0) {
+    appLog.warn('GEMINI_API_KEY is not configured; returning degraded 502 fallback');
+    throw ServiceFault.geminiUnavailable(
+      'The AI welfare guide is temporarily unavailable. Please review the verified scheme links below.',
+    );
+  }
+
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
       return await callModelOnce(prompt);

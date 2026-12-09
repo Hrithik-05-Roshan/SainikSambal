@@ -1,0 +1,137 @@
+// AI Welfare Guide page combining family context, localized quick prompts, and citations.
+
+import { useState, type JSX, type SyntheticEvent } from 'react';
+import { BusyIndicator, FailureNotice } from '../../components/StatusMessage.tsx';
+import type { SupportedLanguage, WelfareScheme } from '../../lib/api-types.ts';
+import { UI_COPY } from '../../lib/i18n.ts';
+import { BeneficiarySelector } from './BeneficiarySelector.tsx';
+import { ChatMessageList } from './ChatMessageList.tsx';
+import { LanguageSelector } from './LanguageSelector.tsx';
+import { QuickActions } from './QuickActions.tsx';
+import { useAssistant } from './useAssistant.ts';
+
+interface AssistantPageProps {
+  language: SupportedLanguage;
+  onLanguageChange: (language: SupportedLanguage) => void;
+}
+
+function FallbackSchemePanel({
+  schemes,
+}: {
+  schemes: readonly WelfareScheme[];
+}): JSX.Element | null {
+  if (schemes.length === 0) {
+    return null;
+  }
+  return (
+    <section className="card" aria-labelledby="fallback-schemes-heading">
+      <h2 id="fallback-schemes-heading">Verified Matching Schemes (Offline Directory)</h2>
+      <ul className="plain-list">
+        {schemes.map((scheme) => (
+          <li key={scheme.id}>
+            <a href={scheme.sourceUrl} target="_blank" rel="noopener noreferrer">
+              {scheme.title}
+            </a>{' '}
+            — {scheme.authority}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function QuestionForm({
+  question,
+  isLoading,
+  onChange,
+  onSubmit,
+}: {
+  question: string;
+  isLoading: boolean;
+  onChange: (value: string) => void;
+  onSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
+}): JSX.Element {
+  return (
+    <form onSubmit={onSubmit}>
+      <div className="field-group">
+        <label className="field-label" htmlFor="assistant-question">
+          Ask a Civilian Welfare Question
+        </label>
+        <input
+          id="assistant-question"
+          className="text-input"
+          type="text"
+          maxLength={500}
+          value={question}
+          onChange={(event) => {
+            onChange(event.target.value);
+          }}
+          placeholder="e.g. How can a dependent apply for PMSS scholarship?"
+          aria-describedby="assistant-opsec-hint"
+        />
+        <span id="assistant-opsec-hint" className="field-hint">
+          Civilian welfare only — do not enter deployment dates, unit locations, or service/Aadhaar
+          numbers.
+        </span>
+      </div>
+      <button className="button" type="submit" disabled={isLoading}>
+        Get Welfare Guidance
+      </button>
+    </form>
+  );
+}
+
+/** Interactive multilingual AI welfare guide page. */
+export function AssistantPage({ language, onLanguageChange }: AssistantPageProps): JSX.Element {
+  const copy = UI_COPY[language];
+  const [question, setQuestion] = useState('');
+  const assistant = useAssistant(language);
+
+  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    const submitted = question;
+    if (submitted.trim().length > 0) {
+      setQuestion('');
+    }
+    void assistant.askQuestion(submitted);
+  };
+
+  return (
+    <section aria-labelledby="assistant-heading">
+      <h1 id="assistant-heading">{copy.assistantTitle}</h1>
+      <p className="page-intro">{copy.assistantIntro}</p>
+      <div className="card">
+        <div className="field-row" style={{ marginBottom: '1rem' }}>
+          <BeneficiarySelector
+            id="assistant-beneficiary"
+            value={assistant.beneficiary}
+            onChange={assistant.setBeneficiary}
+          />
+          <LanguageSelector
+            id="assistant-language"
+            label={copy.languageLabel}
+            value={language}
+            onChange={onLanguageChange}
+          />
+        </div>
+        <QuickActions
+          language={language}
+          disabled={assistant.isLoading}
+          onSelect={(prompt) => {
+            void assistant.askQuestion(prompt);
+          }}
+        />
+        <QuestionForm
+          question={question}
+          isLoading={assistant.isLoading}
+          onChange={setQuestion}
+          onSubmit={handleSubmit}
+        />
+      </div>
+      {assistant.isLoading && <BusyIndicator message="Looking up verified welfare records..." />}
+      {assistant.errorMessage && <FailureNotice message={assistant.errorMessage} />}
+      <FallbackSchemePanel schemes={assistant.fallbackSchemes} />
+      <ChatMessageList messages={assistant.messages} />
+    </section>
+  );
+}

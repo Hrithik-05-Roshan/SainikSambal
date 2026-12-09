@@ -1,5 +1,6 @@
 // One-tap localized quick-action prompt buttons for common welfare questions.
 
+import { Sparkles } from 'lucide-react';
 import type { JSX } from 'react';
 import type { SupportedLanguage } from '../../lib/api-types.ts';
 import { QUICK_PROMPTS } from './assistant-content.ts';
@@ -16,7 +17,10 @@ export function QuickActions({ language, disabled, onSelect }: QuickActionsProps
 
   return (
     <div role="group" aria-label="Suggested welfare questions">
-      <p className="field-label">Common Welfare Questions</p>
+      <p className="field-label" style={{ marginBottom: '0.6rem' }}>
+        <Sparkles className="icon" size={15} aria-hidden="true" />
+        <span>Common Welfare Questions</span>
+      </p>
       <div className="chip-list">
         {prompts.map((prompt) => (
           <button

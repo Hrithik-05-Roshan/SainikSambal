@@ -14,9 +14,11 @@ export function ResourcesPage({ language }: { language: SupportedLanguage }): JS
   const { resources, activeCategory, isLoading, errorMessage, setActiveCategory } = useResources();
 
   return (
-    <section aria-labelledby="resources-heading">
-      <h1 id="resources-heading">{copy.resourcesTitle}</h1>
-      <p className="page-intro">{copy.resourcesIntro}</p>
+    <section className="page-section" aria-labelledby="resources-heading">
+      <div className="page-header">
+        <h1 id="resources-heading">{copy.resourcesTitle}</h1>
+        <p className="page-intro">{copy.resourcesIntro}</p>
+      </div>
 
       <ResourceFilters activeCategory={activeCategory} onSelectCategory={setActiveCategory} />
 

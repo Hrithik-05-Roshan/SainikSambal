@@ -1,5 +1,6 @@
 // Accessible keyword, category, and beneficiary filter bar for welfare schemes.
 
+import { Search } from 'lucide-react';
 import type { JSX } from 'react';
 import type { BeneficiaryGroup, WelfareCategory } from '../../lib/api-types.ts';
 
@@ -79,7 +80,8 @@ export function SchemeFilters({
     <div className="card" role="search" aria-label="Filter welfare schemes">
       <div className="field-group">
         <label className="field-label" htmlFor="scheme-search-input">
-          Search Schemes by Keyword
+          <Search className="icon" size={15} aria-hidden="true" />
+          <span>Search Schemes by Keyword</span>
         </label>
         <input
           id="scheme-search-input"

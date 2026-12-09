@@ -1,5 +1,6 @@
 // AI Welfare Guide page combining family context, localized quick prompts, and citations.
 
+import { BookOpenCheck, Send } from 'lucide-react';
 import { useState, type JSX, type SyntheticEvent } from 'react';
 import { ExternalPortalLink } from '../../components/ExternalPortalLink.tsx';
 import { BusyIndicator, FailureNotice } from '../../components/StatusMessage.tsx';
@@ -26,7 +27,10 @@ function FallbackSchemePanel({
   }
   return (
     <section className="card" aria-labelledby="fallback-schemes-heading">
-      <h2 id="fallback-schemes-heading">Verified Matching Schemes (Offline Directory)</h2>
+      <h2 id="fallback-schemes-heading" className="heading-with-icon">
+        <BookOpenCheck className="icon" size={20} aria-hidden="true" />
+        <span>Verified Matching Schemes (Offline Directory)</span>
+      </h2>
       <ul className="plain-list">
         {schemes.map((scheme) => (
           <li key={scheme.id}>
@@ -54,9 +58,14 @@ function QuestionForm({
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="field-group">
-        <label className="field-label" htmlFor="assistant-question">
-          Ask a Civilian Welfare Question
-        </label>
+        <div className="field-label-row">
+          <label className="field-label" htmlFor="assistant-question">
+            Ask a Civilian Welfare Question
+          </label>
+          <span className="char-counter" aria-hidden="true">
+            {question.length} / 500
+          </span>
+        </div>
         <input
           id="assistant-question"
           className="text-input"
@@ -77,7 +86,8 @@ function QuestionForm({
         </span>
       </div>
       <button className="button" type="submit" disabled={isLoading}>
-        Get Welfare Guidance
+        <Send className="icon" size={16} aria-hidden="true" />
+        <span>Get Welfare Guidance</span>
       </button>
     </form>
   );
@@ -99,11 +109,13 @@ export function AssistantPage({ language, onLanguageChange }: AssistantPageProps
   };
 
   return (
-    <section aria-labelledby="assistant-heading">
-      <h1 id="assistant-heading">{copy.assistantTitle}</h1>
-      <p className="page-intro">{copy.assistantIntro}</p>
+    <section className="page-section" aria-labelledby="assistant-heading">
+      <div className="page-header">
+        <h1 id="assistant-heading">{copy.assistantTitle}</h1>
+        <p className="page-intro">{copy.assistantIntro}</p>
+      </div>
       <div className="card">
-        <div className="field-row" style={{ marginBottom: '1rem' }}>
+        <div className="field-row field-row--start" style={{ marginBottom: '1rem' }}>
           <BeneficiarySelector
             id="assistant-beneficiary"
             value={assistant.beneficiary}

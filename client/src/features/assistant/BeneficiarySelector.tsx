@@ -1,5 +1,6 @@
 // Non-identifying beneficiary group selector for contextual welfare answers.
 
+import { Users } from 'lucide-react';
 import type { JSX } from 'react';
 import type { BeneficiaryGroup } from '../../lib/api-types.ts';
 import { BENEFICIARY_OPTIONS } from './assistant-content.ts';
@@ -19,7 +20,8 @@ export function BeneficiarySelector({
   return (
     <div className="field-group" style={{ marginBottom: 0 }}>
       <label className="field-label" htmlFor={id}>
-        Family Category (Optional)
+        <Users className="icon" size={15} aria-hidden="true" />
+        <span>Family Category (Optional)</span>
       </label>
       <select
         id={id}

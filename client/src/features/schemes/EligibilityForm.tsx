@@ -1,5 +1,6 @@
 // Non-identifying civilian profile form for deterministic eligibility evaluation.
 
+import { CheckCircle2, SlidersHorizontal } from 'lucide-react';
 import { useState, type JSX, type SyntheticEvent } from 'react';
 import type {
   BeneficiaryGroup,
@@ -69,6 +70,28 @@ function SelectField<T extends string>({
   );
 }
 
+function MedicalSupportToggle({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}): JSX.Element {
+  return (
+    <div className="checkbox-row">
+      <input
+        id="elig-medical"
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => {
+          onChange(event.target.checked);
+        }}
+      />
+      <label htmlFor="elig-medical">Include medical treatment or ECHS care needs</label>
+    </div>
+  );
+}
+
 /** Collects non-identifying family attributes to run deterministic eligibility checks. */
 export function EligibilityForm({ isSubmitting, onEvaluate }: EligibilityFormProps): JSX.Element {
   const [beneficiary, setBeneficiary] = useState<BeneficiaryGroup>('veteran_family');
@@ -83,7 +106,10 @@ export function EligibilityForm({ isSubmitting, onEvaluate }: EligibilityFormPro
 
   return (
     <form className="card" onSubmit={handleSubmit} aria-labelledby="eligibility-form-heading">
-      <h2 id="eligibility-form-heading">Check Basic Eligibility</h2>
+      <h2 id="eligibility-form-heading" className="heading-with-icon">
+        <SlidersHorizontal className="icon" size={19} aria-hidden="true" />
+        <span>Check Basic Eligibility</span>
+      </h2>
       <p className="field-hint">
         Uses non-identifying civilian attributes only. Nothing is stored on the server.
       </p>
@@ -108,19 +134,15 @@ export function EligibilityForm({ isSubmitting, onEvaluate }: EligibilityFormPro
         options={INCOME_OPTIONS}
         onChange={setIncomeBracket}
       />
-      <div className="checkbox-row">
-        <input
-          id="elig-medical"
-          type="checkbox"
-          checked={needsMedicalSupport}
-          onChange={(event) => {
-            setNeedsMedicalSupport(event.target.checked);
-          }}
-        />
-        <label htmlFor="elig-medical">Include medical treatment or ECHS care needs</label>
-      </div>
-      <button className="button" type="submit" disabled={isSubmitting}>
-        Evaluate Eligibility
+      <MedicalSupportToggle checked={needsMedicalSupport} onChange={setNeedsMedicalSupport} />
+      <button
+        className="button"
+        type="submit"
+        disabled={isSubmitting}
+        style={{ marginTop: '0.5rem' }}
+      >
+        <CheckCircle2 className="icon" size={17} aria-hidden="true" />
+        <span>Evaluate Eligibility</span>
       </button>
     </form>
   );

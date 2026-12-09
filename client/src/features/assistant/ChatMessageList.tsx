@@ -1,5 +1,6 @@
 // Accessible live-region transcript rendering plain-text AI answers and HTTPS citations.
 
+import { ShieldCheck, User } from 'lucide-react';
 import type { JSX } from 'react';
 import { ExternalPortalLink } from '../../components/ExternalPortalLink.tsx';
 import type { CitationItem } from '../../lib/api-types.ts';
@@ -33,11 +34,21 @@ export function ChatMessageList({
               className={
                 message.sender === 'assistant'
                   ? 'chat-message chat-message--assistant'
-                  : 'chat-message chat-message--fan'
+                  : 'chat-message chat-message--user'
               }
             >
-              <p className="field-label">
-                {message.sender === 'assistant' ? 'Sainik Sambal Guide' : 'Your Question'}
+              <p className="field-label" style={{ marginBottom: '0.5rem' }}>
+                {message.sender === 'assistant' ? (
+                  <>
+                    <ShieldCheck className="icon" size={16} aria-hidden="true" />
+                    <span>Sainik Sambal Guide</span>
+                  </>
+                ) : (
+                  <>
+                    <User className="icon" size={16} aria-hidden="true" />
+                    <span>Your Question</span>
+                  </>
+                )}
               </p>
               <p className="chat-message__body">{message.text}</p>
               {message.citations && message.citations.length > 0 && (

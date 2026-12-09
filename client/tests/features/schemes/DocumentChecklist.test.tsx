@@ -21,6 +21,7 @@ describe('DocumentChecklist', () => {
     );
 
     expect(screen.getByText(/1 of 2 documents ready/i)).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
     expect(screen.getByText('Step 1: Register')).toBeInTheDocument();
 
     const bonafideBox = screen.getByLabelText('Bonafide Certificate');

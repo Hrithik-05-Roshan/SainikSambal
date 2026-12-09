@@ -1,5 +1,6 @@
 // Accessible native language selector supporting all 5 Sainik Sambal locales.
 
+import { Languages } from 'lucide-react';
 import type { JSX } from 'react';
 import type { SupportedLanguage } from '../../lib/api-types.ts';
 import { LANGUAGE_OPTIONS } from './assistant-content.ts';
@@ -21,7 +22,8 @@ export function LanguageSelector({
   return (
     <div className="field-group" style={{ marginBottom: 0 }}>
       <label className="field-label" htmlFor={id}>
-        {label}
+        <Languages className="icon" size={15} aria-hidden="true" />
+        <span>{label}</span>
       </label>
       <select
         id={id}

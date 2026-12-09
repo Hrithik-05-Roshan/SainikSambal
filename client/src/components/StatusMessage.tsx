@@ -1,5 +1,6 @@
 // Accessible loading and error status banners using live regions.
 
+import { AlertCircle } from 'lucide-react';
 import type { JSX } from 'react';
 
 /** Displays a polite screen-reader status indicator during async operations. */
@@ -16,7 +17,10 @@ export function BusyIndicator({ message }: { message: string }): JSX.Element {
 export function FailureNotice({ message }: { message: string }): JSX.Element {
   return (
     <p className="status-message status-message--error" role="alert">
-      <strong>Notice:</strong> {message}
+      <AlertCircle className="icon" size={18} aria-hidden="true" />
+      <span>
+        <strong>Notice:</strong> {message}
+      </span>
     </p>
   );
 }

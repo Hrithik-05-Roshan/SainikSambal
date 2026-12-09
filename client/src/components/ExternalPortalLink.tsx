@@ -1,5 +1,6 @@
 // Safe HTTPS-only external link component announcing new-tab navigation to screen readers.
 
+import { ExternalLink } from 'lucide-react';
 import type { JSX } from 'react';
 import { safeExternalUrl } from '../lib/api.ts';
 
@@ -17,12 +18,14 @@ export function ExternalPortalLink({ url, label }: ExternalPortalLinkProps): JSX
 
   return (
     <a
+      className="external-link"
       href={safeUrl}
       target="_blank"
       rel="noopener noreferrer"
       aria-describedby="external-link-hint"
     >
-      {label}
+      <span>{label}</span>
+      <ExternalLink className="icon" size={15} aria-hidden="true" />
     </a>
   );
 }

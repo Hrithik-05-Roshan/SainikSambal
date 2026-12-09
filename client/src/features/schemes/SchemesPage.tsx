@@ -35,9 +35,11 @@ export function SchemesPage({ language }: { language: SupportedLanguage }): JSX.
   const checklist = resolveChecklist(state.selectedScheme, state.consolidatedDocuments);
 
   return (
-    <section aria-labelledby="schemes-heading">
-      <h1 id="schemes-heading">{copy.schemesTitle}</h1>
-      <p className="page-intro">{copy.schemesIntro}</p>
+    <section className="page-section" aria-labelledby="schemes-heading">
+      <div className="page-header">
+        <h1 id="schemes-heading">{copy.schemesTitle}</h1>
+        <p className="page-intro">{copy.schemesIntro}</p>
+      </div>
       {state.errorMessage && <FailureNotice message={state.errorMessage} />}
       <div className="grid-two">
         <div>
@@ -60,7 +62,7 @@ export function SchemesPage({ language }: { language: SupportedLanguage }): JSX.
             />
           )}
         </div>
-        <aside aria-label="Eligibility guidance and checklist">
+        <aside className="sticky-aside" aria-label="Eligibility guidance and checklist">
           <EligibilityForm isSubmitting={state.isEvaluating} onEvaluate={state.evaluateProfile} />
           {state.isEvaluating && <BusyIndicator message="Evaluating eligibility criteria..." />}
           {checklist.documents.length > 0 && (

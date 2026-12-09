@@ -1,5 +1,6 @@
 // Resource directory cards displaying helplines, steps, documents, and official links.
 
+import { PhoneCall } from 'lucide-react';
 import type { JSX } from 'react';
 import { ExternalPortalLink } from '../../components/ExternalPortalLink.tsx';
 import type { WelfareResource } from '../../lib/api-types.ts';
@@ -19,12 +20,15 @@ export function ResourceDirectory({
   }
 
   return (
-    <div>
+    <div className="resource-grid">
       {resources.map((resource) => (
-        <article key={resource.id} className="card">
+        <article key={resource.id} className="card card--interactive" style={{ marginBottom: 0 }}>
           <div className="meta-row">
             <span className="status-tag status-tag--comfortable">{resource.category}</span>
-            <span className="muted-text">{resource.helplineOrPortal}</span>
+            <span className="authority-pill">
+              <PhoneCall className="icon" size={14} aria-hidden="true" />
+              <span>{resource.helplineOrPortal}</span>
+            </span>
           </div>
           <h2>{resource.title}</h2>
           <p>{resource.summary}</p>

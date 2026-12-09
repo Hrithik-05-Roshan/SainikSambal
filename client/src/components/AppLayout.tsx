@@ -1,5 +1,6 @@
 // Global accessible application shell with skip link, navigation, language switcher, and disclaimer.
 
+import { HeartPulse, Home, MessageSquareHeart, SearchCheck, ShieldCheck } from 'lucide-react';
 import { useEffect, type JSX, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { LanguageSelector } from '../features/assistant/LanguageSelector.tsx';
@@ -23,6 +24,55 @@ function resolvePageTitle(pathname: string, copy: UiCopy): string {
     default:
       return copy.homeTitle;
   }
+}
+
+function AppHeader({
+  copy,
+  language,
+  onLanguageChange,
+}: {
+  copy: UiCopy;
+  language: SupportedLanguage;
+  onLanguageChange: (language: SupportedLanguage) => void;
+}): JSX.Element {
+  return (
+    <header className="app-header">
+      <div className="app-header__inner">
+        <Link className="brand-link" to="/">
+          <span className="brand-badge" aria-hidden="true">
+            <ShieldCheck size={20} />
+          </span>
+          <span>{copy.brandName}</span>
+        </Link>
+        <div className="header-controls">
+          <nav className="primary-nav" aria-label={copy.navAriaLabel}>
+            <NavLink to="/" end>
+              <Home className="icon" size={16} aria-hidden="true" />
+              <span>{copy.navHome}</span>
+            </NavLink>
+            <NavLink to="/assistant">
+              <MessageSquareHeart className="icon" size={16} aria-hidden="true" />
+              <span>{copy.navAssistant}</span>
+            </NavLink>
+            <NavLink to="/schemes">
+              <SearchCheck className="icon" size={16} aria-hidden="true" />
+              <span>{copy.navSchemes}</span>
+            </NavLink>
+            <NavLink to="/resources">
+              <HeartPulse className="icon" size={16} aria-hidden="true" />
+              <span>{copy.navResources}</span>
+            </NavLink>
+          </nav>
+          <LanguageSelector
+            id="global-language-select"
+            label={copy.languageLabel}
+            value={language}
+            onChange={onLanguageChange}
+          />
+        </div>
+      </div>
+    </header>
+  );
 }
 
 /** Shared application shell wrapping all routes. */
@@ -50,34 +100,18 @@ export function AppLayout({ language, onLanguageChange, children }: AppLayoutPro
       <p className="sr-only" aria-live="polite">
         {activePageTitle}
       </p>
-      <header className="app-header">
-        <div className="app-header__inner">
-          <Link className="brand-link" to="/">
-            {copy.brandName}
-          </Link>
-          <div className="header-controls">
-            <nav className="primary-nav" aria-label={copy.navAriaLabel}>
-              <NavLink to="/" end>
-                {copy.navHome}
-              </NavLink>
-              <NavLink to="/assistant">{copy.navAssistant}</NavLink>
-              <NavLink to="/schemes">{copy.navSchemes}</NavLink>
-              <NavLink to="/resources">{copy.navResources}</NavLink>
-            </nav>
-            <LanguageSelector
-              id="global-language-select"
-              label={copy.languageLabel}
-              value={language}
-              onChange={onLanguageChange}
-            />
-          </div>
-        </div>
-      </header>
+      <AppHeader copy={copy} language={language} onLanguageChange={onLanguageChange} />
       <main id="main-content" className="main" tabIndex={-1}>
         {children}
       </main>
       <footer className="app-footer">
-        <p>{copy.footerDisclaimer}</p>
+        <div className="app-footer__inner">
+          <span className="app-footer__brand">
+            <ShieldCheck className="icon" size={16} aria-hidden="true" />
+            <span>{copy.brandName}</span>
+          </span>
+          <p style={{ marginBottom: 0 }}>{copy.footerDisclaimer}</p>
+        </div>
       </footer>
     </>
   );

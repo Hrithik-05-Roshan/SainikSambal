@@ -8,6 +8,8 @@ interface GuardRule {
   reason: string;
 }
 
+const ZERO_WIDTH_AND_BIDI_REGEX = /[\u00AD\u200B-\u200F\u202A-\u202E\uFEFF]/g;
+
 const OPSEC_RULES: readonly GuardRule[] = [
   {
     pattern:
@@ -19,15 +21,35 @@ const OPSEC_RULES: readonly GuardRule[] = [
     reason: 'geographic_coordinates_detected',
   },
   {
+    pattern: /\b\d{1,3}°\s*\d{1,2}['′]/,
+    reason: 'geographic_coordinates_detected',
+  },
+  {
     pattern: /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/,
     reason: 'aadhaar_like_identifier_detected',
   },
   {
+    pattern: /\b[A-Z]{5}\d{4}[A-Z]\b/,
+    reason: 'pan_identifier_detected',
+  },
+  {
     pattern:
-      /\b(?:service|army|navy|air\s*force|regimental)\s*(?:no|number|id)\s*[:#-]?\s*[a-z0-9-]{5,}\b/i,
+      /\b(?:service|army|navy|air\s*force|regimental|ppo|sparsh)\s*(?:no|number|id)\s*[:#-]?\s*[a-z0-9/-]{5,}\b/i,
     reason: 'service_identifier_detected',
   },
 ];
+
+function normalizeForScreening(text: string): string {
+  const withoutInvisible = text.normalize('NFKC').replace(ZERO_WIDTH_AND_BIDI_REGEX, '');
+  let cleaned = '';
+  for (const ch of withoutInvisible) {
+    const code = ch.charCodeAt(0);
+    if (code >= 32 && code !== 127) {
+      cleaned += ch;
+    }
+  }
+  return cleaned;
+}
 
 /**
  * Screens user input deterministically for OPSEC hazards or sensitive identifiers.
@@ -35,8 +57,9 @@ const OPSEC_RULES: readonly GuardRule[] = [
  * @returns Safety decision without mutating or storing raw input.
  */
 export function screenQuerySafety(text: string): SafetyScreenResult {
+  const normalized = normalizeForScreening(text);
   for (const rule of OPSEC_RULES) {
-    if (rule.pattern.test(text)) {
+    if (rule.pattern.test(normalized)) {
       return { safe: false, reason: rule.reason };
     }
   }

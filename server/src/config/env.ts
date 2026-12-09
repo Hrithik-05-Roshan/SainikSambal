@@ -24,9 +24,14 @@ export type AppConfig = z.infer<typeof envSchema> & {
  */
 export function parseConfig(rawEnv: NodeJS.ProcessEnv = process.env): AppConfig {
   const parsed = envSchema.parse(rawEnv);
-  const allowedOrigins = parsed.ALLOWED_ORIGINS.split(',')
+  const configuredOrigins = parsed.ALLOWED_ORIGINS.split(',')
     .map((origin) => origin.trim())
     .filter((origin) => origin.length > 0);
+  const vercelOrigins = [rawEnv.VERCEL_URL, rawEnv.VERCEL_PROJECT_PRODUCTION_URL]
+    .map((host) => host?.trim() ?? '')
+    .filter((host) => host.length > 0)
+    .map((host) => `https://${host}`);
+  const allowedOrigins = [...new Set([...configuredOrigins, ...vercelOrigins])];
   return { ...parsed, allowedOrigins };
 }
 

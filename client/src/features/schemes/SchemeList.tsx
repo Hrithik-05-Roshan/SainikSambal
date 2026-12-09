@@ -1,6 +1,7 @@
 // Accessible scheme catalog list with deterministic eligibility status pills.
 
 import type { JSX } from 'react';
+import { ExternalPortalLink } from '../../components/ExternalPortalLink.tsx';
 import type { EligibilityResult, EligibilityStatus, WelfareScheme } from '../../lib/api-types.ts';
 
 interface SchemeListProps {
@@ -64,9 +65,7 @@ export function SchemeList({
               >
                 {isSelected ? 'Checklist Active' : 'View Steps & Checklist'}
               </button>
-              <a href={scheme.sourceUrl} target="_blank" rel="noopener noreferrer">
-                {scheme.sourceTitle}
-              </a>
+              <ExternalPortalLink url={scheme.sourceUrl} label={scheme.sourceTitle} />
             </div>
           </article>
         );

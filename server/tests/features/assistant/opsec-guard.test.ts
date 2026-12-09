@@ -31,8 +31,13 @@ describe('screenQuerySafety', () => {
     }
   });
 
-  it('blocks Aadhaar-format numbers and explicit service ID numbers', () => {
+  it('blocks Aadhaar-format numbers, PAN, PPO/SPARSH IDs, and zero-width obfuscation', () => {
     expect(screenQuerySafety('My Aadhaar is 1234 5678 9012 check eligibility').safe).toBe(false);
+    expect(screenQuerySafety('My Aadhaar is 1234\u200B5678\u200B9012').safe).toBe(false);
+    expect(screenQuerySafety('Share deploy\u200Bment schedule').safe).toBe(false);
     expect(screenQuerySafety('Army number: JC123456 please check pension').safe).toBe(false);
+    expect(screenQuerySafety('PPO No: 123456789 please check').safe).toBe(false);
+    expect(screenQuerySafety('Check PAN ABCDE1234F status').safe).toBe(false);
+    expect(screenQuerySafety("Location 28°36'N 77°12'E").safe).toBe(false);
   });
 });

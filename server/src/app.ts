@@ -17,6 +17,9 @@ import { generalThrottle } from './middleware/rate-limit.js';
 const CURRENT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_DIST_DIR = path.resolve(CURRENT_DIR, '../../client/dist');
 
+const PERMISSIONS_POLICY_VALUE =
+  'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()';
+
 function buildCorsOptions(): cors.CorsOptions {
   return {
     origin(origin, callback) {
@@ -26,6 +29,31 @@ function buildCorsOptions(): cors.CorsOptions {
       }
       callback(null, false);
     },
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type'],
+    maxAge: 600,
+  };
+}
+
+function buildHelmetOptions(): Parameters<typeof helmet>[0] {
+  return {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        styleSrcAttr: ["'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:'],
+        connectSrc: ["'self'"],
+        baseUri: ["'none'"],
+        formAction: ["'self'"],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+    referrerPolicy: { policy: 'no-referrer' },
+    crossOriginOpenerPolicy: { policy: 'same-origin' },
+    crossOriginResourcePolicy: { policy: 'same-origin' },
   };
 }
 
@@ -60,26 +88,20 @@ export function createServer(): Express {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
 
-  app.use(
-    helmet({
-      contentSecurityPolicy: {
-        directives: {
-          defaultSrc: ["'self'"],
-          scriptSrc: ["'self'"],
-          styleSrc: ["'self'"],
-          styleSrcAttr: ["'unsafe-inline'"],
-          imgSrc: ["'self'", 'data:'],
-          connectSrc: ["'self'"],
-          objectSrc: ["'none'"],
-          frameAncestors: ["'none'"],
-        },
-      },
-    }),
-  );
+  app.use(helmet(buildHelmetOptions()));
+  app.use((_req, res, next) => {
+    res.setHeader('Permissions-Policy', PERMISSIONS_POLICY_VALUE);
+    next();
+  });
 
   app.use(cors(buildCorsOptions()));
   app.use(compression());
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
+
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', version: '1.0.0' });

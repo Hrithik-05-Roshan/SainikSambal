@@ -11,6 +11,19 @@ export function missingRouteHandler(_req: Request, _res: Response, next: NextFun
   next(ServiceFault.notFound('The requested resource was not found.'));
 }
 
+interface ExpressBodyError {
+  status?: number;
+  type?: string;
+}
+
+function isBodyParseFault(err: unknown): err is ExpressBodyError {
+  if (typeof err !== 'object' || err === null) {
+    return false;
+  }
+  const candidate = err as ExpressBodyError;
+  return candidate.type === 'entity.parse.failed' || candidate.type === 'entity.too.large';
+}
+
 /**
  * Formats all thrown errors into a uniform sanitized { error: { code, message } } envelope.
  */
@@ -25,6 +38,19 @@ export function globalErrorHandler(
       error: {
         code: err.code,
         message: err.message,
+      },
+    });
+    return;
+  }
+
+  if (isBodyParseFault(err)) {
+    const isTooLarge = err.type === 'entity.too.large';
+    res.status(isTooLarge ? 413 : 400).json({
+      error: {
+        code: isTooLarge ? 'PAYLOAD_TOO_LARGE' : 'BAD_REQUEST',
+        message: isTooLarge
+          ? 'Request payload exceeds size limit.'
+          : 'Malformed JSON request body.',
       },
     });
     return;

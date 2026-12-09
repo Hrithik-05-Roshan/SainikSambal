@@ -26,7 +26,12 @@ describe('Express API & security boundaries', () => {
     expect(res.body).toEqual({ status: 'ok', version: '1.0.0' });
     expect(res.headers['x-powered-by']).toBeUndefined();
     expect(res.headers['content-security-policy']).toContain("default-src 'self'");
+    expect(res.headers['content-security-policy']).toContain("base-uri 'none'");
+    expect(res.headers['content-security-policy']).toContain("form-action 'self'");
     expect(res.headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(res.headers['permissions-policy']).toContain('camera=()');
+    expect(res.headers['referrer-policy']).toBe('no-referrer');
+    expect(res.headers['cache-control']).toBe('no-store');
   });
 
   it('GET /api/welfare/schemes filters cleanly and rejects invalid query params with 400', async () => {
@@ -116,5 +121,17 @@ describe('Express API & security boundaries', () => {
     const res = await request(app).get('/api/does-not-exist');
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('returns 400 BAD_REQUEST for malformed JSON payloads instead of 500', async () => {
+    const { createServer } = await import('../src/app.js');
+    const app = createServer();
+
+    const res = await request(app)
+      .post('/api/assistant/ask')
+      .set('Content-Type', 'application/json')
+      .send('{"question": ');
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('BAD_REQUEST');
   });
 });

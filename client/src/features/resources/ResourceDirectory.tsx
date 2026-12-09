@@ -1,6 +1,7 @@
 // Resource directory cards displaying helplines, steps, documents, and official links.
 
 import type { JSX } from 'react';
+import { ExternalPortalLink } from '../../components/ExternalPortalLink.tsx';
 import type { WelfareResource } from '../../lib/api-types.ts';
 
 /** Renders curated healthcare, education, and documentation resource guides. */
@@ -39,9 +40,7 @@ export function ResourceDirectory({
               <li key={doc}>{doc}</li>
             ))}
           </ul>
-          <a href={resource.sourceUrl} target="_blank" rel="noopener noreferrer">
-            {resource.sourceTitle}
-          </a>
+          <ExternalPortalLink url={resource.sourceUrl} label={resource.sourceTitle} />
         </article>
       ))}
     </div>

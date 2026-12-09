@@ -69,6 +69,10 @@ describe('AssistantPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Get Welfare Guidance' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/enter a civilian welfare question/i);
+    expect(screen.getByLabelText('Ask a Civilian Welfare Question')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
     expect(querySpy).not.toHaveBeenCalled();
 
     await user.click(

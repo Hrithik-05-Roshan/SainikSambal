@@ -1,6 +1,7 @@
 // AI Welfare Guide page combining family context, localized quick prompts, and citations.
 
 import { useState, type JSX, type SyntheticEvent } from 'react';
+import { ExternalPortalLink } from '../../components/ExternalPortalLink.tsx';
 import { BusyIndicator, FailureNotice } from '../../components/StatusMessage.tsx';
 import type { SupportedLanguage, WelfareScheme } from '../../lib/api-types.ts';
 import { UI_COPY } from '../../lib/i18n.ts';
@@ -29,10 +30,7 @@ function FallbackSchemePanel({
       <ul className="plain-list">
         {schemes.map((scheme) => (
           <li key={scheme.id}>
-            <a href={scheme.sourceUrl} target="_blank" rel="noopener noreferrer">
-              {scheme.title}
-            </a>{' '}
-            — {scheme.authority}
+            <ExternalPortalLink url={scheme.sourceUrl} label={scheme.title} /> — {scheme.authority}
           </li>
         ))}
       </ul>
@@ -43,16 +41,18 @@ function FallbackSchemePanel({
 function QuestionForm({
   question,
   isLoading,
+  hasError,
   onChange,
   onSubmit,
 }: {
   question: string;
   isLoading: boolean;
+  hasError: boolean;
   onChange: (value: string) => void;
   onSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
 }): JSX.Element {
   return (
-    <form onSubmit={onSubmit}>
+    <form onSubmit={onSubmit} noValidate>
       <div className="field-group">
         <label className="field-label" htmlFor="assistant-question">
           Ask a Civilian Welfare Question
@@ -62,6 +62,8 @@ function QuestionForm({
           className="text-input"
           type="text"
           maxLength={500}
+          autoComplete="off"
+          aria-invalid={hasError ? 'true' : undefined}
           value={question}
           onChange={(event) => {
             onChange(event.target.value);
@@ -124,6 +126,7 @@ export function AssistantPage({ language, onLanguageChange }: AssistantPageProps
         <QuestionForm
           question={question}
           isLoading={assistant.isLoading}
+          hasError={Boolean(assistant.errorMessage)}
           onChange={setQuestion}
           onSubmit={handleSubmit}
         />

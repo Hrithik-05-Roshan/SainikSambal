@@ -134,6 +134,16 @@ export function fetchResources(filters?: {
   );
 }
 
+/** Validates that an external citation/portal URL uses https:// before rendering. */
+export function safeExternalUrl(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === 'https:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Runs deterministic eligibility evaluation on the server. */
 export function checkEligibility(profile: EligibilityRequest): Promise<EligibilityResponse> {
   return requestJson<EligibilityResponse>('/api/welfare/eligibility', {

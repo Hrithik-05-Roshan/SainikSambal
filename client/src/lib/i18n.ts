@@ -10,6 +10,8 @@ export interface UiCopy {
   navAssistant: string;
   navSchemes: string;
   navResources: string;
+  navAriaLabel: string;
+  externalLinkHint: string;
   languageLabel: string;
   footerDisclaimer: string;
   homeTitle: string;
@@ -36,6 +38,8 @@ export const UI_COPY: Record<SupportedLanguage, UiCopy> = {
     navAssistant: 'Welfare Guide',
     navSchemes: 'Scheme Explorer',
     navResources: 'Resources',
+    navAriaLabel: 'Main Navigation',
+    externalLinkHint: 'Opens in a new tab',
     languageLabel: 'Language',
     footerDisclaimer:
       'Sainik Sambal provides informational civilian welfare guidance only. It does not replace Kendriya Sainik Board, Zila Sainik Boards, or official authorities, and does not provide legal, medical, or financial advice.',
@@ -65,6 +69,8 @@ export const UI_COPY: Record<SupportedLanguage, UiCopy> = {
     navAssistant: 'कल्याण गाइड',
     navSchemes: 'योजना खोजें',
     navResources: 'संसाधन केंद्र',
+    navAriaLabel: 'मुख्य नेविगेशन',
+    externalLinkHint: 'नए टैब में खुलता है',
     languageLabel: 'भाषा',
     footerDisclaimer:
       'सैनिक संबल केवल नागरिक परिवार कल्याण की सामान्य जानकारी देता है। यह केंद्रीय सैनिक बोर्ड, जिला सैनिक बोर्ड या आधिकारिक प्राधिकरण का स्थान नहीं लेता, और न ही कानूनी, चिकित्सीय या वित्तीय सलाह देता है।',
@@ -92,6 +98,8 @@ export const UI_COPY: Record<SupportedLanguage, UiCopy> = {
     navAssistant: 'நலன் வழிகாட்டி',
     navSchemes: 'திட்டங்கள்',
     navResources: 'வள மையம்',
+    navAriaLabel: 'முதன்மை வழிசெலுத்தல்',
+    externalLinkHint: 'புதிய தாவலில் திறக்கும்',
     languageLabel: 'மொழி',
     footerDisclaimer:
       'சைனிக் சம்பல் பொதுவான குடும்ப நலத் தகவல்களை மட்டுமே வழங்குகிறது. இது அதிகாரப்பூர்வ சைனிக் வாரியங்களுக்கு மாற்றல்ல; சட்ட, மருத்துவ அல்லது நிதி ஆலோசனையல்ல.',
@@ -118,6 +126,8 @@ export const UI_COPY: Record<SupportedLanguage, UiCopy> = {
     navAssistant: 'సంక్షేమ గైడ్',
     navSchemes: 'పథకాలు',
     navResources: 'వనరుల కేంద్రం',
+    navAriaLabel: 'ప్రధాన నావిగేషన్',
+    externalLinkHint: 'కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది',
     languageLabel: 'భాష',
     footerDisclaimer:
       'సైనిక్ సంబల్ కేవలం సాధారణ కుటుంబ సంక్షేమ సమాచారాన్ని మాత్రమే అందిస్తుంది. ఇది అధికారిక సైనిక్ బోర్డులకు ప్రత్యామ్నాయం కాదు; న్యాయ, వైద్య లేదా ఆర్థిక సలహా కాదు.',
@@ -144,6 +154,8 @@ export const UI_COPY: Record<SupportedLanguage, UiCopy> = {
     navAssistant: 'कल्याण मार्गदर्शक',
     navSchemes: 'योजना शोधा',
     navResources: 'संसाधन केंद्र',
+    navAriaLabel: 'मुख्य नेव्हिगेशन',
+    externalLinkHint: 'नवीन टॅबमध्ये उघडते',
     languageLabel: 'भाषा',
     footerDisclaimer:
       'सैनिक संबळ केवळ नागरी कुटुंब कल्याण विषयक माहिती देते. हे केंद्रीय सैनिक बोर्ड, जिल्हा सैनिक बोर्ड किंवा अधिकृत प्राधिकरणाची जागा घेत नाही आणि कायदेशीर, वैद्यकीय किंवा आर्थिक सल्ला देत नाही.',

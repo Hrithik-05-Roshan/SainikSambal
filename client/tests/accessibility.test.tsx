@@ -5,11 +5,13 @@ import axe from 'axe-core';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppLayout } from '../src/components/AppLayout.tsx';
+import { ExternalPortalLink } from '../src/components/ExternalPortalLink.tsx';
 import { AssistantPage } from '../src/features/assistant/AssistantPage.tsx';
 import { HomePage } from '../src/features/home/HomePage.tsx';
 import { ResourcesPage } from '../src/features/resources/ResourcesPage.tsx';
 import { SchemesPage } from '../src/features/schemes/SchemesPage.tsx';
 import * as api from '../src/lib/api.ts';
+import { safeExternalUrl } from '../src/lib/api.ts';
 import { getContrastRatio } from '../src/lib/contrast.ts';
 
 describe('WCAG 2.2 AA Accessibility & Contrast', () => {
@@ -50,15 +52,15 @@ describe('WCAG 2.2 AA Accessibility & Contrast', () => {
     });
   });
 
-  it('passes programmatic WCAG AA (>= 4.5:1) contrast ratios for all design-token pairs', () => {
+  it('passes programmatic WCAG AA (>= 4.5:1) contrast ratios and >= 3:1 control border contrast', () => {
     const pairs: [string, string, string][] = [
       ['text on surface', '#1a1d23', '#ffffff'],
       ['text on bg', '#1a1d23', '#f5f7fa'],
       ['text on surface-raised', '#1a1d23', '#eef1f6'],
-      ['text-muted on surface', '#5f6b7a', '#ffffff'],
-      ['text-muted on bg', '#5f6b7a', '#f5f7fa'],
+      ['text-muted on surface', '#525d6b', '#ffffff'],
+      ['text-muted on bg', '#525d6b', '#f5f7fa'],
       ['on-accent on accent-strong', '#ffffff', '#004a99'],
-      ['on-accent on comfortable', '#ffffff', '#198754'],
+      ['on-accent on comfortable', '#ffffff', '#146c43'],
       ['on-accent on busy', '#ffffff', '#8f5200'],
       ['on-accent on critical', '#ffffff', '#cc2936'],
     ];
@@ -66,6 +68,25 @@ describe('WCAG 2.2 AA Accessibility & Contrast', () => {
     for (const [label, fg, bg] of pairs) {
       expect(getContrastRatio(fg, bg), `${label} contrast`).toBeGreaterThanOrEqual(4.5);
     }
+
+    expect(
+      getContrastRatio('#6e7785', '#ffffff'),
+      'control border on surface',
+    ).toBeGreaterThanOrEqual(3);
+    expect(
+      getContrastRatio('#6e7785', '#eef1f6'),
+      'control border on raised surface',
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  it('rejects non-HTTPS external URLs in safeExternalUrl and ExternalPortalLink', () => {
+    expect(safeExternalUrl('https://ksb.gov.in/')).toBe('https://ksb.gov.in/');
+    expect(safeExternalUrl('javascript:alert(1)')).toBeNull();
+    expect(safeExternalUrl('not-a-url')).toBeNull();
+
+    render(<ExternalPortalLink url="javascript:alert(1)" label="Unsafe Target" />);
+    expect(screen.queryByRole('link', { name: 'Unsafe Target' })).not.toBeInTheDocument();
+    expect(screen.getByText('Unsafe Target')).toBeInTheDocument();
   });
 
   it('has zero axe-core violations on HomePage', async () => {

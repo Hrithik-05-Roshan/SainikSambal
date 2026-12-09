@@ -62,15 +62,18 @@ describe('App routing and global shell', () => {
 
     await user.click(screen.getByRole('link', { name: 'Welfare Guide' }));
     expect(await screen.findByRole('heading', { name: 'AI Welfare Guide' })).toBeInTheDocument();
+    expect(document.title).toContain('AI Welfare Guide');
 
     await user.click(screen.getByRole('link', { name: 'Scheme Explorer' }));
     expect(
       await screen.findByRole('heading', { name: 'Welfare Scheme Explorer & Eligibility' }),
     ).toBeInTheDocument();
+    expect(document.title).toContain('Welfare Scheme Explorer & Eligibility');
 
     await user.click(screen.getByRole('link', { name: 'Resources' }));
     expect(
       await screen.findByRole('heading', { name: 'Healthcare, Education & Document Hub' }),
     ).toBeInTheDocument();
+    expect(document.title).toContain('Healthcare, Education & Document Hub');
   });
 });

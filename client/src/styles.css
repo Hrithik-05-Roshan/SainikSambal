@@ -4,12 +4,13 @@
   --color-surface: #ffffff;
   --color-surface-raised: #eef1f6;
   --color-border: #d0d5dd;
+  --color-control-border: #6e7785;
   --color-text: #1a1d23;
-  --color-text-muted: #5f6b7a;
+  --color-text-muted: #525d6b;
   --color-accent: #0066cc;
   --color-accent-strong: #004a99;
   --color-on-accent: #ffffff;
-  --color-comfortable: #198754;
+  --color-comfortable: #146c43;
   --color-busy: #8f5200;
   --color-critical: #cc2936;
   --color-focus: #0066cc;
@@ -63,6 +64,9 @@ a {
   left: var(--space-2);
   top: -3.5rem;
   z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   background: var(--color-accent-strong);
   color: var(--color-on-accent);
   padding: var(--space-1) var(--space-2);
@@ -70,6 +74,18 @@ a {
   font-weight: 600;
   text-decoration: none;
   transition: top 0.2s ease;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .skip-link:focus {
@@ -220,9 +236,14 @@ a {
   padding: 0.6rem 0.75rem;
   background: var(--color-surface-raised);
   color: var(--color-text);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--radius);
   font: inherit;
+}
+
+.text-input[aria-invalid='true'] {
+  border-color: var(--color-critical);
+  border-width: 2px;
 }
 
 .checkbox-row {
@@ -260,7 +281,7 @@ a {
 .button--secondary {
   background: var(--color-surface-raised);
   color: var(--color-text);
-  border-color: var(--color-border);
+  border-color: var(--color-control-border);
 }
 
 .button:disabled {
@@ -282,7 +303,7 @@ a {
   padding: 0.35rem 0.9rem;
   background: var(--color-surface-raised);
   color: var(--color-text);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-control-border);
   border-radius: 999px;
   font: inherit;
   font-size: 0.925rem;
@@ -401,5 +422,19 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+  }
+
+  .card,
+  .status-tag,
+  .chip[aria-pressed='true'],
+  .primary-nav a[aria-current='page'] {
+    border: 1px solid ButtonText;
+    forced-color-adjust: auto;
   }
 }

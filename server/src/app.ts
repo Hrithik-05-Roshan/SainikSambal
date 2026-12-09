@@ -2,7 +2,6 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import compression from 'compression';
 import cors from 'cors';
 import express, { type Express } from 'express';
@@ -14,11 +13,16 @@ import { welfareRouter } from './features/welfare/routes.js';
 import { globalErrorHandler, missingRouteHandler } from './middleware/error-handler.js';
 import { generalThrottle } from './middleware/rate-limit.js';
 
-const CURRENT_DIR =
-  typeof import.meta.url === 'string' && import.meta.url.length > 0
-    ? path.dirname(fileURLToPath(import.meta.url))
-    : process.cwd();
-const CLIENT_DIST_DIR = path.resolve(CURRENT_DIR, '../../client/dist');
+function resolveClientDistDir(): string | null {
+  if (process.env.VERCEL === '1') {
+    return null;
+  }
+  const candidates = [
+    path.resolve(process.cwd(), 'client/dist'),
+    path.resolve(process.cwd(), '../client/dist'),
+  ];
+  return candidates.find((dir) => fs.existsSync(dir)) ?? null;
+}
 
 const PERMISSIONS_POLICY_VALUE =
   'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()';
@@ -61,11 +65,12 @@ function buildHelmetOptions(): Parameters<typeof helmet>[0] {
 }
 
 function attachFrontendFallback(app: Express): void {
-  if (process.env.VERCEL === '1' || !fs.existsSync(CLIENT_DIST_DIR)) {
+  const clientDistDir = resolveClientDistDir();
+  if (!clientDistDir) {
     return;
   }
   app.use(
-    express.static(CLIENT_DIST_DIR, {
+    express.static(clientDistDir, {
       index: false,
       maxAge: STATIC_ASSET_MAX_AGE_MS,
       immutable: true,
@@ -77,7 +82,7 @@ function attachFrontendFallback(app: Express): void {
       return;
     }
     res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(path.join(CLIENT_DIST_DIR, 'index.html'));
+    res.sendFile(path.join(clientDistDir, 'index.html'));
   });
 }
 

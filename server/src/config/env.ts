@@ -3,13 +3,29 @@
 import { z } from 'zod';
 import { DEFAULT_GEMINI_MODEL, DEFAULT_PORT } from './constants.js';
 
+function emptyToUndefined(value: unknown): unknown {
+  return typeof value === 'string' && value.trim() === '' ? undefined : value;
+}
+
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(DEFAULT_PORT),
+  NODE_ENV: z.preprocess(
+    emptyToUndefined,
+    z.enum(['development', 'test', 'production']).default('development'),
+  ),
+  PORT: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).max(65535).default(DEFAULT_PORT),
+  ),
   GEMINI_API_KEY: z.string().trim().default(''),
-  GEMINI_MODEL: z.string().trim().min(1).default(DEFAULT_GEMINI_MODEL),
+  GEMINI_MODEL: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().min(1).default(DEFAULT_GEMINI_MODEL),
+  ),
   ALLOWED_ORIGINS: z.string().default('http://localhost:5173,http://localhost:8080'),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  LOG_LEVEL: z.preprocess(
+    emptyToUndefined,
+    z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  ),
 });
 
 /** Validated runtime environment configuration. */
